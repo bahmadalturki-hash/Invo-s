@@ -193,6 +193,14 @@ h4{font-size:15px;margin:18px 0 10px;font-weight:600}
 .inv .hero .lbl{color:var(--on);opacity:.85}
 .inv .hero .big{font-size:30px;font-weight:800;line-height:1.2}
 .inv .big2{font-size:16px}
+.inv .psh{font-size:20px;font-weight:700;color:var(--a);margin:0 0 6px;letter-spacing:.02em}
+.inv table.ps{border:1.5px solid #9ca3af;margin-top:30px}
+.inv table.ps th,.inv table.ps td{border:1.5px solid #9ca3af;padding:8px 10px;font-size:12px}
+.inv table.ps th{background:var(--t);color:#1d1d1f;letter-spacing:0;text-transform:none;font-size:12px}
+.inv table.ps td:first-child{font-weight:400}
+.inv .psbox{background:#ececec;padding:20px 22px;margin-top:30px;max-width:82%}
+.inv .psbox .logo img{max-height:36px}
+.ps-only{display:none}.is-ps .ps-only{display:block}.is-ps .qr.ps-only{display:grid}
 </style>
 </head>
 <body>
@@ -220,6 +228,7 @@ h4{font-size:15px;margin:18px 0 10px;font-weight:600}
     <div class="fl"><label for="f-due">Due Date *</label><input id="f-due" type="date" data-k="due"></div>
     <div class="fl"><label for="f-terms">Payment Terms</label><select id="f-terms" data-k="terms">
       <option value="0">Due on receipt</option><option value="7">7 days</option><option value="14">14 days</option><option value="15">15 days</option><option value="30">30 days</option><option value="45">45 days</option><option value="60">60 days</option><option value="90">90 days</option><option value="custom">Custom</option></select></div>
+    <div class="fl ps-only"><label for="f-refs">Other reference numbers</label><textarea id="f-refs" rows="3" data-k="refs" placeholder="One per line, e.g. Purchase Order Number: 12345"></textarea></div>
   </div>
 
   <div class="sh"><h2>From *</h2><button class="ic" id="fromReset" aria-label="Clear From details" title="Clear"><svg width="30" height="30" viewBox="0 0 24 24"><path fill="currentColor" d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35Z"/></svg></button></div>
@@ -331,7 +340,7 @@ const isImg=s=>typeof s==='string'&&/^data:image\/(png|jpe?g|gif|webp|svg\+xml);
 
 const CUR=[['USD','$'],['EUR','€'],['GBP','£'],['AUD','A$'],['CAD','C$'],['JPY','¥'],['CNY','¥'],['INR','₹'],['RUB','₽'],['BRL','R$'],['ZAR','R'],['MXN','$'],['NZD','NZ$'],['SGD','S$'],['KRW','₩'],['SEK','kr'],['NOK','kr'],['DKK','kr'],['CHF','CHF'],['HKD','HK$'],['TRY','₺'],['PLN','zł'],['SAR','﷼'],['AED','د.إ'],['KWD','KD'],['QAR','QR'],['BHD','BD'],['OMR','OMR'],['JOD','JD'],['EGP','E£'],['MAD','MAD'],['PKR','₨'],['IDR','Rp'],['MYR','RM'],['THB','฿'],['PHP','₱'],['NGN','₦'],['KES','KSh'],['ILS','₪'],['CZK','Kč'],['HUF','Ft'],['ARS','$'],['CLP','$'],['COP','$']];
 const NODEC=['JPY','KRW','CLP','HUF','IDR'];
-const LAYOUTS=['Classic','Centered','Header band','Sidebar left','Sidebar right','Detail boxes','Stacked','Client first','Total spotlight','Details at bottom'];
+const LAYOUTS=['Classic','Centered','Header band','Sidebar left','Sidebar right','Detail boxes','Stacked','Client first','Total spotlight','Details at bottom','Packing slip'];
 const THEMES=[['Classic','#1f2328'],['Emerald','#2f8f6a'],['Forest','#1f6b45'],['Mint','#16967c'],['Teal','#0f7c86'],['Ocean','#1769aa'],['Sky','#2386c8'],['Navy','#1d3461'],['Royal','#2f4fd8'],['Indigo','#4338ca'],['Violet','#6d3fc0'],['Plum','#7a2e6e'],['Magenta','#b5267b'],['Rose','#d14a6a'],['Crimson','#b3132b'],['Burgundy','#7d1f35'],['Coral','#e0603f'],['Orange','#dd7300'],['Amber','#c98a00'],['Gold','#a8832a'],['Olive','#6b7a1f'],['Brown','#7a4b2a'],['Sand','#b08d57'],['Slate','#4a5a6a'],['Graphite','#5b5b5b']];
 const tint=(h,a)=>{const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>Math.round(v*a+255*(1-a)));return'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')};
 const onCol=h=>{const n=parseInt(h.slice(1),16),l=(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255));return l>170?'#1d1d1f':'#ffffff'};
@@ -372,18 +381,18 @@ function paper(i,L,T){
  const termTxt=i.terms==='custom'?'':i.terms==='0'?' (on receipt)':` (${i.terms} days)`;
  const logo=al=>isImg(i.logo)?`<div class="logo" style="text-align:${al||'left'}"><img src="${i.logo}" alt=""></div>`:'';
  const title=`<h1>${esc(i.name||'Invoice')}</h1>`;
- const brand=`<div class="nm">${esc(F.name)}</div>${F.email?`<div class="mut">${esc(F.email)}</div>`:''}`;
+ const brand=`${F.name?`<div class="nm">${esc(F.name)}</div>`:''}${F.email?`<div class="mut">${esc(F.email)}</div>`:''}`;
  const metaRows=[['Invoice #',i.number],['Date',fdate(i.date)],['Payment Due',fdate(i.due)+termTxt]];
  const dl=cls=>`<dl class="${cls||''}">${metaRows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>`;
- const party=(lb,p,ship)=>`<div class="sec"><div class="lbl">${lb}</div><div class="nm">${esc(p.name)}</div>${p.address?`<div class="pre">${esc(p.address)}</div>`:''}${p.phone?`<div>${esc(p.phone)}</div>`:''}${p.email?`<div class="mut">${esc(p.email)}</div>`:''}${p.website?`<div class="mut">${esc(p.website)}</div>`:''}</div>${ship&&p.ship?`<div class="sec"><div class="lbl">Ship to</div><div class="pre">${esc(p.ship)}</div></div>`:''}`;
+ const party=(lb,p,ship)=>!(p.name||p.address||p.phone||p.email||p.website||(ship&&p.ship))?'':`${(p.name||p.address||p.phone||p.email||p.website)?`<div class="sec"><div class="lbl">${lb}</div>${p.name?`<div class="nm">${esc(p.name)}</div>`:''}${p.address?`<div class="pre">${esc(p.address)}</div>`:''}${p.phone?`<div>${esc(p.phone)}</div>`:''}${p.email?`<div class="mut">${esc(p.email)}</div>`:''}${p.website?`<div class="mut">${esc(p.website)}</div>`:''}</div>`:''}${ship&&p.ship?`<div class="sec"><div class="lbl">Ship to</div><div class="pre">${esc(p.ship)}</div></div>`:''}`;
  const from=party('From',F),to=party('Bill to',B,1);
- const rows=i.items.filter(r=>r.name||+r.rate).map(r=>`<tr><td class="pre">${esc(r.name)}</td><td class="n">${esc(r.qty)}</td><td class="n">${num(r.rate,C)}</td><td class="n">${code((+r.qty||0)*(+r.rate||0),C)}</td></tr>`).join('')||`<tr><td class="mut" colspan="4" style="font-weight:400">No items yet</td></tr>`;
- const items=`<table><thead><tr><th>Item</th><th class="n">Quantity</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead><tbody>${rows}</tbody></table>`;
+ const rows=i.items.filter(r=>r.name||+r.rate).map(r=>`<tr><td class="pre">${esc(r.name)}</td><td class="n">${esc(r.qty)}</td><td class="n">${num(r.rate,C)}</td><td class="n">${code((+r.qty||0)*(+r.rate||0),C)}</td></tr>`).join('')||'';
+ const items=!rows?'':`<table><thead><tr><th>Item</th><th class="n">Quantity</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead><tbody>${rows}</tbody></table>`;
  const t=(k,v,cl)=>`<div class="t ${cl||''}"><span>${k}</span><b>${v}</b></div>`;
  const totals=`<div class="tt">${t('Subtotal',code(c.sub,C))}${c.disc?t('Discount'+(i.disc.type==='%'?` (${+i.disc.v}%)`:''),'-'+code(c.disc,C)):''}${c.tax||+i.tax.v?t('Tax'+(i.tax.type==='%'?` (${+i.tax.v}%)`:''),code(c.tax,C)):''}${c.ship?t('Shipping',code(c.ship,C)):''}${t('<b style="color:#1d1d1f">Total</b>',code(c.total,C),'ln')}${c.paid?t('Amount Paid','-'+code(c.paid,C)):''}${t('Total due',code(c.bal,C),'due')}</div>`;
  const notes=`${i.notes?`<div class="sec"><div class="lbl">Notes</div><div class="pre">${esc(i.notes)}</div></div>`:''}${i.tc?`<div class="sec"><div class="lbl">Terms &amp; conditions</div><div class="pre">${esc(i.tc)}</div></div>`:''}${i.files.length?`<div class="sec"><div class="lbl">Attachments</div>${i.files.map(f=>`<div>${esc(f)}</div>`).join('')}</div>`:''}`;
  const sig=isImg(i.sig)?`<div class="sig"><img src="${i.sig}" alt=""><div class="sl">Authorised signature</div></div>`:'';
- const foot=`<div class="foot"><span>${BOLT}Invoice Generator</span><span>${esc(F.name)}${F.name?' · ':''}${esc(i.name)} ${esc(i.number)}</span></div>`;
+ const foot='';
  const stamp=i.markPaid?'<div class="stamp">PAID</div>':'';
  let h='',side=false;
  switch(+L){
@@ -393,9 +402,17 @@ function paper(i,L,T){
   case 3:case 4:side=true;{const as=`<aside>${logo()}<div class="sec">${brand}</div><div class="sec">${dl('lft')}</div>${from}${to}</aside>`,mn=`<div class="mainc"><div style="margin-bottom:26px">${title}</div>${items}<div style="display:flex;justify-content:flex-end">${totals}</div><div style="margin-top:26px">${notes}</div>${sig}<div class="gap"></div>${foot}</div>`;h=`<div class="sw2">${L==3?as+mn:mn+as}</div>`}break;
   case 5:h=`<div class="row" style="align-items:flex-start"><div class="col">${title}<div style="margin-top:8px">${brand}</div></div>${logo('right')}</div><div class="boxes">${metaRows.map(r=>`<div><div class="lbl">${r[0]}</div><b>${esc(r[1])}</b></div>`).join('')}<div><div class="lbl">Balance due</div><b>${code(c.bal,C)}</b></div></div><div class="row"><div class="col">${from}</div><div class="col">${to}</div></div>${items}<div class="row"><div class="col">${notes}</div><div>${totals}${sig}</div></div>`;break;
   case 6:h=`<div class="row" style="align-items:flex-start"><div class="col">${title}</div>${logo('right')}</div>${dl('lft')}<div class="rule"></div>${from}${to}${items}<div style="max-width:380px">${totals}</div><div style="margin-top:22px">${notes}</div>${sig}`;break;
-  case 7:h=`<div class="row"><div class="col"><div class="lbl">Bill to</div><div class="nm big2">${esc(B.name)}</div>${B.address?`<div class="pre">${esc(B.address)}</div>`:''}${B.phone?`<div>${esc(B.phone)}</div>`:''}${B.email?`<div class="mut">${esc(B.email)}</div>`:''}${B.website?`<div class="mut">${esc(B.website)}</div>`:''}${B.ship?`<div class="sec" style="margin-top:10px"><div class="lbl">Ship to</div><div class="pre">${esc(B.ship)}</div></div>`:''}</div><div class="col r">${logo('right')}${title}${dl()}</div></div><div class="rule"></div>${items}<div class="row"><div>${totals}</div><div class="col">${from}${notes}</div></div>${sig}`;break;
+  case 7:h=`<div class="row"><div class="col">${B.name||B.address?'<div class="lbl">Bill to</div>':''}${B.name?`<div class="nm big2">${esc(B.name)}</div>`:''}${B.address?`<div class="pre">${esc(B.address)}</div>`:''}${B.phone?`<div>${esc(B.phone)}</div>`:''}${B.email?`<div class="mut">${esc(B.email)}</div>`:''}${B.website?`<div class="mut">${esc(B.website)}</div>`:''}${B.ship?`<div class="sec" style="margin-top:10px"><div class="lbl">Ship to</div><div class="pre">${esc(B.ship)}</div></div>`:''}</div><div class="col r">${logo('right')}${title}${dl()}</div></div><div class="rule"></div>${items}<div class="row"><div>${totals}</div><div class="col">${from}${notes}</div></div>${sig}`;break;
   case 8:h=`<div class="row" style="align-items:flex-start"><div class="col">${logo()}${title}${dl('lft')}</div><div class="hero"><div class="lbl">Balance due</div><div class="big">${code(c.bal,C)}</div><div>Due ${esc(fdate(i.due))}</div></div></div><div class="rule"></div><div class="row"><div class="col">${from}</div><div class="col">${to}</div></div>${items}<div class="row"><div class="col">${notes}</div><div>${totals}${sig}</div></div>`;break;
   case 9:h=`<div class="row" style="align-items:flex-start"><div class="col">${title}<div class="mline" style="justify-content:flex-start">${metaRows.map(r=>`<span><span class="mut">${r[0]}</span> <b>${esc(r[1])}</b></span>`).join('')}</div></div>${logo('right')}</div><div class="rule"></div>${items}<div class="row"><div class="col">${notes}</div><div>${totals}</div></div><div class="gap"></div><div class="rule" style="margin:20px 0"></div><div class="row"><div class="col">${from}</div><div class="col">${to}</div><div class="col">${sig}</div></div>`;break;
+ case 10:{const addr=(p,txt)=>`${p.name?`<div class="nm">${esc(p.name)}</div>`:''}${txt?`<div class="pre">${esc(txt)}</div>`:''}`;
+  const hasB=B.name||B.address,hasS=B.name||B.ship||B.address,hasSku=i.items.some(r=>r.sku),contact=[F.website,F.phone,F.email].filter(Boolean),pitems=i.items.filter(r=>r.name||r.sku);
+  const refs=(i.refs||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const k=x.indexOf(':');return k>0?[x.slice(0,k),x.slice(k+1).trim()]:['',x]});
+  const prow=pitems.map((r,n)=>`<tr><td>${n+1}</td>${hasSku?`<td>${esc(r.sku||'')}</td>`:''}<td class="pre">${esc(r.name)}</td><td>${esc(r.qty)}</td><td>${esc(r.ord!=null&&r.ord!==''?r.ord:r.qty)}</td></tr>`).join('');
+  h=`<div class="row" style="align-items:flex-start"><div class="col">${isImg(i.logo)?logo():`<div class="psh" style="font-size:26px">${esc(F.name)}</div>`}</div>${contact.length?`<div class="col"><div class="nm">Contact us</div>${contact.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:''}</div>
+  <div class="row" style="margin-top:34px"><div class="col"><div class="psh">${esc(!i.name||i.name.trim().toLowerCase()==='invoice'?'Shipping details':i.name)}</div>${hasB?`<div class="lbl">Billing address</div>${addr(B,B.address)}`:''}</div>${hasS?`<div class="col"><div class="psh">&nbsp;</div><div class="lbl">Shipped to</div>${addr(B,B.ship||B.address)}</div>`:''}<div class="col"><div class="psh">&nbsp;</div><div>Order Date: <b>${esc(fdate(i.date))}</b></div><div>Order Number: <b>${esc(i.number)}</b></div>${refs.map(r=>`<div>${r[0]?esc(r[0])+': ':''}<b>${esc(r[1])}</b></div>`).join('')}</div></div>
+  ${pitems.length?`<table class="ps"><thead><tr><th>Line</th>${hasSku?'<th>SKU / UPC</th>':''}<th>Description</th><th>Quantity Shipped</th><th>Quantity Ordered</th></tr></thead><tbody>${prow}</tbody></table>`:''}
+  <div class="gap"></div>${isImg(i.logo)||F.name||i.notes||i.tc?`<div class="psbox">${logo()}${F.name?`<div>Created by ${esc(F.name)}</div>`:''}${i.notes?`<div class="pre" style="margin-top:8px">${esc(i.notes)}</div>`:''}${i.tc?`<div class="pre" style="margin-top:8px">${esc(i.tc)}</div>`:''}</div>`:''}<div style="height:24px"></div>`}break;
  }
  return`<div class="inv${side?' side':''}" style="--a:${a};--t:${tint(a,.1)};--on:${onCol(a)}">${stamp}${h}${side?'':foot}</div>`}
 
@@ -420,6 +437,7 @@ function renderItems(){
  $('#items').innerHTML=inv.items.map((r,n)=>`<div class="item">${inv.items.length>1?`<button class="rm" data-del="${n}" aria-label="Remove item" style="right:-8px;top:-10px">×</button>`:''}
  <input class="in" data-i="${n}" data-f="name" placeholder="Item name or description" aria-label="Item name" value="${esc(r.name)}">
  <div class="qr"><label class="nf"><span>Qty</span><input type="number" inputmode="decimal" step="any" data-i="${n}" data-f="qty" value="${esc(r.qty)}"></label><label class="nf"><span>Rate</span><input type="number" inputmode="decimal" step="any" placeholder="0.00" data-i="${n}" data-f="rate" value="${+r.rate?esc(r.rate):''}"></label></div>
+ <div class="qr ps-only" style="grid-template-columns:3fr 2fr"><label class="nf"><span>SKU</span><input data-i="${n}" data-f="sku" placeholder="UPC / SKU" value="${esc(r.sku||'')}"></label><label class="nf"><span>Ordered</span><input type="number" inputmode="decimal" step="any" data-i="${n}" data-f="ord" placeholder="${esc(r.qty)}" value="${r.ord!=null&&r.ord!==''?esc(r.ord):''}"></label></div>
  <div class="amt"><span>Amount</span><b data-a="${n}">${num((+r.qty||0)*(+r.rate||0),inv.currency)}</b></div></div>`).join('');
 }
 function renderFiles(){$('#files').innerHTML=inv.files.map((f,n)=>`<li><span>${esc(f)}</span><button class="sbtn" data-fdel="${n}" aria-label="Remove">Remove</button></li>`).join('')}
@@ -436,7 +454,7 @@ document.addEventListener('input',e=>{const el=e.target;
   if(k==='currency'){S.set.currency=v;renderItems()}
   if(k==='from.name'||k==='from.email'||k==='from.address'||k==='from.phone'||k==='from.website'){if(S.set.remember)S.set.from={...inv.from}}
   changed()}
- else if(el.dataset.f){const r=inv.items[+el.dataset.i];r[el.dataset.f]=el.dataset.f==='name'?el.value:(el.value===''?(el.dataset.f==='qty'?0:0):parseFloat(el.value)||0);changed()}
+ else if(el.dataset.f){const r=inv.items[+el.dataset.i];r[el.dataset.f]=el.dataset.f==='name'||el.dataset.f==='sku'?el.value:el.dataset.f==='ord'&&el.value===''?'':(el.value===''?(el.dataset.f==='qty'?0:0):parseFloat(el.value)||0);changed()}
 });
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.add){const k=b.dataset.add;k.endsWith('.on')?set(inv,k,true):inv.open[k]=true;vis();changed();const f=$(`[data-opt="${k}"] input,[data-opt="${k}"] textarea`)||$(`[data-opt="${k}"] .fl input`);f&&f.focus();return}
@@ -480,7 +498,7 @@ $('#sigOk').onclick=()=>{if(sigUp)inv.sig=sigUp;else if(drawn)inv.sig=pad.toData
 /* ---------- templates + preview ---------- */
 $('#lts').innerHTML=LAYOUTS.map((n,k)=>`<button class="lt" data-lt="${k}"><div class="th"><div></div></div>${n}</button>`).join('');
 $('#ths').innerHTML=THEMES.map((t,k)=>`<button class="swb" data-th="${k}" aria-label="${t[0]}"><i style="background:${t[1]}"></i>${t[0]}</button>`).join('');
-function markTpl(){$$('.lt').forEach(b=>b.classList.toggle('on',+b.dataset.lt===inv.layout));$$('.swb').forEach(b=>b.classList.toggle('on',+b.dataset.th===inv.theme));
+function markTpl(){document.body.classList.toggle('is-ps',inv.layout===10);$$('.lt').forEach(b=>b.classList.toggle('on',+b.dataset.lt===inv.layout));$$('.swb').forEach(b=>b.classList.toggle('on',+b.dataset.th===inv.theme));
  $('#ltName').textContent=LAYOUTS[inv.layout];$('#thName').textContent=THEMES[inv.theme][0]}
 function thumbs(){$$('.lt .th>div').forEach((d,k)=>d.innerHTML=paper(inv,k))}
 function fit(box,inner){const w=box.clientWidth;if(!w)return;const s=w/794;inner.style.transform=`scale(${s})`;box.style.height=(inner.firstElementChild?.offsetHeight||1123)*s+'px'}
